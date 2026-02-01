@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Trigo Mental Maths</title>
+
+  <style>
+ /* ===== GLOBAL ===== */
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(circle at top, #0f2a35, #081a22 60%);
+  color: #ffffff;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;      /* IMPORTANT: not center */
+  padding-top: 24px;            /* safe space from top */
+
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* ===== CARD ===== */
+.app {
+  width: 380px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(15,42,53,0.95),
+    rgba(8,26,34,0.95)
+  );
+  box-shadow: 0 20px 40px rgba(0,0,0,0.55);
+}
+
+/* ===== DOST-STYLE HEADER ===== */
+.top-banner {
+  height: 110px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  background: radial-gradient(
+    ellipse at center,
+    #0d4a73 0%,
+    #08324f 45%,
+    #041a2a 75%,
+    #020e18 100%
+  );
+
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.05);
+}
+
+.top-banner h1 {
+  margin: 0;
+  font-size: 1.45em;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+
+.top-banner p {
+  margin: 6px 0 0;
+  font-size: 0.9em;
+  opacity: 0.85;
+  color: #d6ecff;
+}
+
+/* ===== CONTENT ===== */
+.content {
+  padding: 26px 30px 18px;   /* bottom reduced so footer stays close */
+  text-align: center;
+}
+
+/* ===== MODE BUTTONS ===== */
+.mode {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.mode button {
+  background: rgba(255,255,255,0.08);
+  color: #e6f7ff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+
+.mode button.active {
+  background: #00c6ff;
+  color: #00161f;
+  font-weight: 600;
+}
+
+/* ===== QUESTION ===== */
+.question {
+  font-size: 1.9em;
+  margin: 18px 0 20px;
+}
+
+/* ===== INPUTS ===== */
+.input-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.4em;
+  margin-bottom: 18px;
+}
+
+.input-box input {
+  width: 55px;
+  font-size: 1.1em;
+  text-align: center;
+  margin: 0 6px;
+  border-radius: 8px;
+  border: none;
+  padding: 6px;
+}
+
+/* ===== ACTION BUTTONS ===== */
+button.action {
+  background: linear-gradient(180deg, #00d4ff, #00b3e6);
+  color: #00202b;
+  border: none;
+  padding: 11px 22px;
+  font-size: 1em;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ===== RESULTS ===== */
+.result {
+  margin-top: 16px;
+  min-height: 44px;
+}
+
+.correct {
+  color: #7CFC00;
+  font-weight: 600;
+}
+
+.wrong {
+  color: #ff7a7a;
+  font-weight: 600;
+}
+
+.answer {
+  font-size: 0.95em;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* ===== FOOTER (FIXED POSITION, NOT TOO LOW) ===== */
+.footer {
+  margin-top: 10px;          /* key fix */
+  padding-bottom: 4px;
+  text-align: center;
+  font-size: 10px;
+  opacity: 0.45;
+  letter-spacing: 1.5px;
+}
+
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="top-banner">
+    <h1>TRIGO MENTAL MATHS</h1>
+    <p>Finger Method • sin cos tan</p>
+  </div>
+
+  <div class="content">
+
+    <div class="mode">
+      <button onclick="setMode('sin')" class="active">sin</button>
+      <button onclick="setMode('cos')">cos</button>
+      <button onclick="setMode('tan')">tan</button>
+      <button onclick="setMode('all')">all</button>
+    </div>
+
+    <div class="question" id="question">sin 30°</div>
+
+    <!-- SIN / COS -->
+    <div class="input-box" id="scBox">
+      √ <input type="number" id="scInput" min="0" max="4"> / 2
+    </div>
+
+    <!-- TAN (RATIO, FINGER METHOD) -->
+    <div class="input-box" id="tanBox" style="display:none;">
+      √ <input type="number" id="tanTop" min="0" max="4">
+      /
+      √ <input type="number" id="tanBottom" min="0" max="4">
+    </div>
+
+    <button class="action" onclick="checkAnswer()">Check</button>
+
+    <div class="result" id="result"></div>
+
+    <button class="action" onclick="newQuestion()" style="margin-top:14px;">
+      Next Question
+    </button>
+
+  </div>
+  
+ <div class="footer">© Hulagpos DOST Review 2026</div>
+
+  
+</div>
+
+
+  <script>
+  const sinMap = { 0:0, 30:1, 45:2, 60:3, 90:4 };
+const cosMap = { 0:4, 30:3, 45:2, 60:1, 90:0 };
+
+const angles = [0, 30, 45, 60, 90];
+const modes = ["sin", "cos", "tan"];
+
+let selectedMode = "sin";
+let currentMode = "sin";
+let currentAngle = 30;
+
+/* SIMPLIFIERS */
+function simplifySinCos(n) {
+  if (n === 0) return "0";
+  if (n === 1) return "1/2";
+  if (n === 4) return "1";
+  return `√${n} / 2`;
+}
+
+function simplifyTan(top, bottom) {
+  if (top === 0) return "0";
+  if (top === bottom) return "1";
+  if (bottom === 1) return `√${top}`;
+  if (top === 1 && bottom === 3) return "√3 / 3";
+  return `√${top} / √${bottom}`;
+}
+
+/* MODE */
+function setMode(m) {
+  selectedMode = m;
+  document.querySelectorAll(".mode button").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+  newQuestion();
+}
+
+/* QUESTION */
+function newQuestion() {
+  currentAngle = angles[Math.floor(Math.random() * angles.length)];
+  currentMode = selectedMode === "all"
+    ? modes[Math.floor(Math.random() * modes.length)]
+    : selectedMode;
+
+  document.getElementById("question").innerText =
+    `${currentMode} ${currentAngle}°`;
+
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("scInput").value = "";
+  document.getElementById("tanTop").value = "";
+  document.getElementById("tanBottom").value = "";
+
+  document.getElementById("scBox").style.display =
+    currentMode === "tan" ? "none" : "flex";
+  document.getElementById("tanBox").style.display =
+    currentMode === "tan" ? "flex" : "none";
+}
+
+/* CHECK */
+function checkAnswer() {
+  const resultBox = document.getElementById("result");
+
+  if (currentMode === "tan") {
+    const top = parseInt(document.getElementById("tanTop").value);
+    const bottom = parseInt(document.getElementById("tanBottom").value);
+    const ct = sinMap[currentAngle];
+    const cb = cosMap[currentAngle];
+
+    if (top === ct && bottom === cb) {
+      resultBox.innerHTML =
+        `<div class="correct">✅ Correct!</div>
+         <div class="answer">tan ${currentAngle}° = ${simplifyTan(ct, cb)}</div>`;
+    } else {
+      resultBox.innerHTML =
+        `<div class="wrong">❌ Incorrect</div>
+         <div class="answer">tan ${currentAngle}° = ${simplifyTan(ct, cb)}</div>`;
+    }
+    return;
+  }
+
+  const user = parseInt(document.getElementById("scInput").value);
+  if (isNaN(user)) {
+    resultBox.innerHTML = `<span class="wrong">Enter a value.</span>`;
+    return;
+  }
+
+  const map = currentMode === "sin" ? sinMap : cosMap;
+  const correct = map[currentAngle];
+  const hand = `√${correct} / 2`;
+  const simp = simplifySinCos(correct);
+
+  resultBox.innerHTML =
+    user === correct
+      ? `<div class="correct">✅ Correct!</div>
+         <div class="answer">${currentMode} ${currentAngle}° = ${hand}</div>
+         ${simp !== hand ? `<div class="answer">${currentMode} ${currentAngle}° = ${simp}</div>` : ""}`
+      : `<div class="wrong">❌ Incorrect</div>
+         <div class="answer">${currentMode} ${currentAngle}° = ${hand}</div>`;
+}
+
+newQuestion();
+
+  </script>
+</body>
+</html>
